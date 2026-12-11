@@ -1,0 +1,49 @@
+name: SmoothDeploy
+description: Run Playwright tests on SmoothDeploy remote runners with mainsail test.
+branding:
+  icon: play
+  color: blue
+inputs:
+  api-key:
+    description: Your SmoothDeploy API key.
+    required: true
+  working-directory:
+    description: Directory of the Playwright project, relative to the workspace.
+    default: .
+  version:
+    description: Version or dist-tag of @smoothdeploy/mainsail.
+    default: latest
+  args:
+    description: Extra arguments for mainsail test, split on whitespace.
+    default: ''
+outputs:
+  run-url:
+    description: URL of the run on SmoothDeploy.
+    value: ${{ steps.test.outputs.run-url }}
+  result:
+    description: Status of the run, as reported by mainsail test.
+    value: ${{ steps.test.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - id: test
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        SMOOTHDEPLOY_API_KEY: ${{ inputs.api-key }}
+        MAINSAIL_VERSION: ${{ inputs.version }}
+        MAINSAIL_ARGS: ${{ inputs.args }}
+      run: |
+        set -euo pipefail
+        extra=()
+        read -ra extra -d '' <<< "$MAINSAIL_ARGS" || true
+        out="$RUNNER_TEMP/mainsail-run.json"
+        code=0
+        npx --yes "@smoothdeploy/mainsail@$MAINSAIL_VERSION" test --json ${extra[@]+"${extra[@]}"} > "$out" || code=$?
+        if jq -e . "$out" > /dev/null 2>&1; then
+          {
+            echo "run-url=$(jq -r '.url // empty' "$out")"
+            echo "result=$(jq -r '.status // empty' "$out")"
+          } >> "$GITHUB_OUTPUT"
+        fi
+        exit "$code"

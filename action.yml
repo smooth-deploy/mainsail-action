@@ -1,4 +1,4 @@
-name: SmoothDeploy
+name: SmoothDeploy Playwright Tests
 description: Run Playwright tests on SmoothDeploy remote runners with mainsail test.
 branding:
   icon: play

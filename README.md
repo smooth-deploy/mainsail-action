@@ -1,6 +1,6 @@
 # SmoothDeploy GitHub Action
 
-Runs your Playwright tests on SmoothDeploy remote runners from a GitHub Actions job, with `mainsail test`. The step fails when the run fails. With the [SmoothDeploy GitHub App](https://docs.smoothdeploy.com/github-app) installed on the repository, the run also shows as a check on the commit and as a comment on the pull request.
+Runs your Playwright tests on SmoothDeploy remote runners from a GitHub Actions job, with `mainsail test`. The step fails when the run fails. With the [SmoothDeploy GitHub App](https://github.com/apps/smoothdeploy-app) installed on the repository, the run also shows as a check on the commit and as a comment on the pull request ([setup guide](https://docs.smoothdeploy.com/github-app)).
 
 ## Usage
 
